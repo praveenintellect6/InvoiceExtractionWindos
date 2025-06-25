@@ -1,2 +1,6 @@
 praveenintellect6@gmail.com = ldgw urxs hylr vqib
 intellectorderprocessing@gmail.com = dkxp yqfr idgn vkqy
+
+
+destination = rf"\\system8\D\Oakley\praveen\{target_folder}"
+destination = rf"\\system8\D\Purchase report\{target_folder}"
