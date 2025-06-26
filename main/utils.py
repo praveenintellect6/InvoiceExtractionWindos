@@ -20,6 +20,7 @@ from email.utils import parsedate_to_datetime
 import shutil
 from openpyxl import load_workbook
 
+
 class MailAutomationClass:
     _USERNAME = 'praveenintellect6@gmail.com'
     _PASSWORD = 'ldgw urxs hylr vqib'
@@ -58,7 +59,6 @@ class MailAutomationClass:
             mail.login(MailAutomationClass._USERNAME, MailAutomationClass._PASSWORD)
             mail.select("inbox")
             since_date = target_date.strftime("%d-%b-%Y")
-            #since_date = target_date
             before_date = (target_date + timedelta(days=1)).strftime("%d-%b-%Y")
             status, messages = mail.search(None, 'SINCE', since_date, 'BEFORE', before_date)
             if status != "OK":
@@ -101,7 +101,6 @@ class MailAutomationClass:
                                         subject_name[filename]=msg.get("Subject", "")
                                     except Exception as save_error:
                                         print(f"Failed to save attachment {filename}: {save_error}")
-
                                 # elif content_type == "text/plain" and not body:
                                 #     body = part.get_payload(decode=True).decode(errors="ignore")
                                 #         else:
@@ -120,7 +119,6 @@ class MailAutomationClass:
             print(f"Error connecting to Gmail: {e}")
         return True,subject_name,folder_date_path,attachments
     
-   
     
     @staticmethod
     def fetch_emails_cron_task(target_date):
