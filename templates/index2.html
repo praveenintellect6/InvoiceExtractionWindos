@@ -20,14 +20,68 @@
 
         header {
             background-color: #004aad;
+            display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 10px 20px;
+            padding: 15px 30px;
             color: white;
-            padding: 20px;
-            text-align: center;
-            font-size: 2em;
+        }
+
+        .header-title {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .month-form {
             display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .month-label {
+            font-size: 0.8em;
+            color: white;
+            margin-bottom: 5px;
+        }
+
+        .month-form input[type="month"] {
+            padding: 5px 10px;
+            font-size: 0.9em;
+            border: none;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .month-form button {
+            background-color: #ffffff;
+            color: #004aad;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .month-form button:hover {
+            background-color: #e0e0e0;
+        }
+
+        .settings-link a {
+            color: white;
+            font-size: 1.4em;
+            text-decoration: none;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
         }
 
         .content {
@@ -220,11 +274,22 @@
 </head>
 
 <body>
+    
+    <div id="app">
     <header>
-        <div>
+        <div class="header-title">
             Invoice PDF Extraction
         </div>
-        <div>
+
+        <div class="month-form">
+            <form @submit.prevent="submitMonth">
+                <label for="month" class="month-label">Select Month:</label>
+                <input type="month" id="month" v-model="selectedMonth" required>
+                <button type="submit">Download Report</button>
+            </form>
+        </div>
+
+        <div class="settings-link">
             <a href="{% url 'settingsview' %}" class="btn custom-blue" title="View Settings">
                 <i class="fas fa-cog"></i>
             </a>
@@ -232,7 +297,6 @@
     </header>
 
 
-    <div id="app">
         <div class="top-row">
             <div class="content">
                 <label for="corr_date">Select Date:</label><br><br>
@@ -296,6 +360,7 @@
                     pdfFiles: [],
                     showTable: false,
                     corr_date: "",
+                    selectedMonth: '',
                 };
             },
 
@@ -304,6 +369,30 @@
             },
 
             methods: {
+                // send month info for report-----------------------------------------------------
+                submitMonth() {
+                    alert(this.selectedMonth);  // check if method triggered and data bound
+                    const baseUrl = window.location.origin;
+                    fetch(`${baseUrl}/month_view/`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ month: this.selectedMonth })
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.message) {
+                                alert('✅ ' + data.message);
+                            } else {
+                                alert('❌ ' + (data.detail || 'Submission failed.'));
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Error:', error);
+                            alert('❌ Request failed.');
+                        });
+                },
                 // display mails info as table----------------------------------------------------------
                 async fetchInvoiceData() {
                     this.invoice_list = [];

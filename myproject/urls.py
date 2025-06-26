@@ -55,6 +55,7 @@ urlpatterns = [
     path('filecorrection/',views.filecorrection,name="filecorrection"),
     path('showunseen_mails/', views.showunseen_mails, name="showunseen_mails"),
     path('uploadpdf_invoice/',views.uploadpdf_invoice,name="uploadpdf_invoice"),
+    path('month_view/', views.month_view, name="month_view"),
     ]
 
 if settings.DEBUG:

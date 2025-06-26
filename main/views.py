@@ -23,7 +23,7 @@ import stat
 import zipfile
 from openpyxl import load_workbook
 import glob
-
+import calendar
 
 def remove_readonly(func, path, _):
     os.chmod(path, stat.S_IWRITE)
@@ -37,6 +37,93 @@ def reporview(request):
 
 def generated_report(request):
     return render(request,"generated_report.html")
+
+@csrf_exempt  
+def month_view(request):
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            month = data.get('month')
+            year_short = month[2:4]
+            yearfull= month[:4] 
+            month = month[5:7]
+            month_number=int(month)
+            print("month_number",month_number)
+            month_name = calendar.month_abbr[month_number].lower()   
+            search_prefix = f"{year_short}-{month}"
+            print("month_name",month_name)
+        except json.JSONDecodeError:
+            return JsonResponse({'detail': 'Invalid JSON.'}, status=400)
+        if not month:
+            return JsonResponse({'detail': 'Month is required.'}, status=400)
+        target_folder=f"media/{yearfull}/{month_name}"
+        queryset = PurchaseReport.objects.filter(date__startswith=search_prefix).values()
+        df = pd.DataFrame(list(queryset))
+        df['profit'] = df['profit'].astype(str) + '%'
+        df=df.rename(columns={
+            'id':'S.NO','supplier':"Supplier",'date':'DATE','part_description':'PART DESCRIPTION','part_number':'PART NUMBER','trade_price':'TRADE PRICE',
+            'total_count':'TOTAL COUNT','purchase_count':'PURCHASED COUNT','total_price':'TOTAL PRICE','actual_price':'ACTUAL PRICE',
+            'profit':'PROFIT%','selling_price_exc_gst':'SELLING PRICE(Exc.GST)','gst':'GST','selling_price_inc_gst':'SELLING PRICE(Inc.GST)'
+        })
+        df['DATE'] = pd.to_datetime(df['DATE'], format='%y-%m-%d')
+        df['DATE'] = df['DATE'].dt.strftime('%m-%d-%Y')
+        df['TRADE PRICE'] = df['TRADE PRICE'].astype(float)
+        df['TOTAL COUNT'] = df['TOTAL COUNT'].astype(float)
+        df['PURCHASED COUNT'] = df['PURCHASED COUNT'].astype(float)
+        df['TOTAL PRICE'] = df['TOTAL PRICE'].astype(float)
+        df['ACTUAL PRICE'] = df['ACTUAL PRICE'].astype(float)
+        df['SELLING PRICE(Exc.GST)'] = df['SELLING PRICE(Exc.GST)'].astype(float)
+        df['GST'] = df['GST'].astype(float)
+        df['SELLING PRICE(Inc.GST)'] = df['SELLING PRICE(Inc.GST)'].astype(float)
+        file_excel_path=os.path.join(target_folder,f"PurchaseReport_{month_name}.xlsx")
+        df.to_excel(file_excel_path, index=False)
+        template_path = os.path.join("templatefile", "templatefile.xlsx")
+        try:
+            wb = load_workbook(template_path, data_only=True)
+            sheet = wb.active
+            header_row = 4
+            data_start_row = 5
+            header_map = {}
+            for col in range(1, sheet.max_column + 1):
+                header_value = sheet.cell(row=header_row, column=col).value
+                if header_value:
+                    header_map[header_value.strip()] = col
+
+            matched_columns = [col for col in df.columns if col.strip() in header_map]
+            print("Matched columns:", matched_columns)
+            # Write data to Excel
+            for row_idx, row in df.iterrows():
+                for col_name in matched_columns:
+                    value = row[col_name]
+                    excel_col = header_map[col_name.strip()]
+                    sheet.cell(row=data_start_row + row_idx, column=excel_col, value=value)
+            # Save to a dynamic name
+            output_filename = f"PurchaseReport_{month_name}.xlsx"
+            output_path = os.path.join(target_folder, output_filename)
+            wb.save(output_path)
+            print(f"✅ Workbook saved to: {output_path}")
+        except FileNotFoundError:
+            print(f"❌ Template file not found: {template_path}")
+        except Exception as e:
+            print(f"❌ Unexpected error: {e}")
+        # random_number = random.randint(100, 999)
+        # file_excel_path=os.path.join(basepath,f"PurchaseReport_{day}.xlsx")
+        # df.to_excel(file_excel_path, index=False)
+        source_file = output_path
+        destination = rf"\\system8\D\Oakley\praveen\{target_folder}"
+        destination_path = os.path.join(destination, os.path.basename(output_path))
+        try:
+            #os.makedirs(os.path.dirname(destination), exist_ok=True)
+            #shutil.copytree(source_folder, destination, dirs_exist_ok=True)
+            shutil.copy(source_file, destination_path)
+            print("Folder copied successfully.")
+        except Exception as e:
+            print(f"Error copying folder: {e}")
+
+        return JsonResponse({'message': f'Month received: {month}'}, status=200)
+    
+    return JsonResponse({'detail': 'Method not allowed.'}, status=405)
+
 
 
 @csrf_exempt
