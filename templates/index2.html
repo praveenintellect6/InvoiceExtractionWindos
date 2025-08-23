@@ -274,27 +274,30 @@
 </head>
 
 <body>
-    
+
     <div id="app">
-    <header>
-        <div class="header-title">
-            Invoice PDF Extraction
-        </div>
+        <header>
+            <div class="header-title">
+                Invoice PDF Extraction
+            </div>
 
-        <div class="month-form">
-            <form @submit.prevent="submitMonth">
-                <label for="month" class="month-label">Select Month:</label>
-                <input type="month" id="month" v-model="selectedMonth" required>
-                <button type="submit">Download Report</button>
+            <form @submit.prevent="submitMonth" class="row g-2 align-items-end">
+                <div class="col-auto">
+                    <label for="month" class="form-label fw-semibold small">Month Report:</label>
+                    <input type="month" id="month" v-model="selectedMonth" required
+                        class="form-control form-control-sm" />
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary btn-sm">Download</button>
+                </div>
             </form>
-        </div>
 
-        <div class="settings-link">
-            <a href="{% url 'settingsview' %}" class="btn custom-blue" title="View Settings">
-                <i class="fas fa-cog"></i>
-            </a>
-        </div>
-    </header>
+            <div class="settings-link">
+                <a href="{% url 'settingsview' %}" class="btn custom-blue" title="View Settings">
+                    <i class="fas fa-cog"></i>
+                </a>
+            </div>
+        </header>
 
 
         <div class="top-row">
@@ -307,7 +310,12 @@
                 <input type="file" id="excelUpload" ref="fileInput" multiple accept=".xlsx"
                     @change="handleFileUpload" />
                 <button @click="submitFiles" class="btn custom-blue">Upload excel</button>
+                <div v-if="generate_xlsx" id="loadingContainer">
+                    <div class="spinner"></div>
+                    <div class="loading-text">Excel Processing, please wait...</div>
+                </div>
             </div>
+
             <div class="content">
                 <form @submit.prevent="submitpdfFiles">
                     <label for="pdfupload">Upload PDF Files (.pdf only):</label><br><br>
@@ -317,6 +325,10 @@
                     </ul> -->
                     <button type="submit" class="btn custom-blue">Upload pdf</button>
                 </form>
+                <div v-if="generate_pdf" id="loadingContainer">
+                    <div class="spinner"></div>
+                    <div class="loading-text">Extraction Processing, please wait...</div>
+                </div>
             </div>
         </div>
 
@@ -356,6 +368,8 @@
                     maildate: "",
                     invoice_list: [],
                     generate: "",
+                    generate_xlsx:"",
+                    generate_pdf:"",
                     files: [],
                     pdfFiles: [],
                     showTable: false,
@@ -363,15 +377,17 @@
                     selectedMonth: '',
                 };
             },
-
             mounted() {
                 this.fetchInvoiceData();
+                const today = new Date();
+                const year = today.getFullYear();
+                const month = String(today.getMonth() + 1).padStart(2, '0');
+                this.selectedMonth = `${year}-${month}`;
             },
 
             methods: {
                 // send month info for report-----------------------------------------------------
                 submitMonth() {
-                    alert(this.selectedMonth);  // check if method triggered and data bound
                     const baseUrl = window.location.origin;
                     fetch(`${baseUrl}/month_view/`, {
                         method: 'POST',
@@ -414,6 +430,7 @@
                     );
                 },
                 async submitFiles() {
+                     this.generate_xlsx = "excel Processing....";
                     if (this.files.length === 0) {
                         alert('Please select at least one .xlsx file.');
                         return;
@@ -432,6 +449,7 @@
                             body: formData
                         });
                         const result = await response.json();
+                         this.generate_xlsx="";
                         alert(result.message || 'Files uploaded!');
                     } catch (error) {
                         alert('Upload failed!');
@@ -445,6 +463,7 @@
                     this.pdfFiles = selectedFiles.filter(file => file.type === 'application/pdf');
                 },
                 submitpdfFiles() {
+                    this.generate_pdf = "Pdf Processing...."
                     if (this.pdfFiles.length === 0) {
                         alert('No PDF files selected.');
                         return;
@@ -467,6 +486,7 @@
                             return response.json();
                         })
                         .then(data => {
+                             this.generate_pdf ="";
                             alert('PDFs uploaded successfully!');
                             console.log(data);
                         })

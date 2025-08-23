@@ -20,12 +20,11 @@ from email.utils import parsedate_to_datetime
 import shutil
 from openpyxl import load_workbook
 
-
 class MailAutomationClass:
-    _USERNAME = 'praveenintellect6@gmail.com'
-    _PASSWORD = 'ldgw urxs hylr vqib'
-    # _USERNAME = 'intellectorderprocessing@gmail.com'
-    # _PASSWORD = 'dkxp yqfr idgn vkqy'
+    # _USERNAME = 'praveenintellect6@gmail.com'
+    # _PASSWORD = 'ldgw urxs hylr vqib'
+    _USERNAME = 'intellectorderprocessing@gmail.com'
+    _PASSWORD = 'dkxp yqfr idgn vkqy'
     _BASE_DIRECTORY= settings.INPUT_INVOICE
     _OUT_BASE_DIRECTORY= settings.OUTPUT_INVOICE
 
@@ -59,6 +58,7 @@ class MailAutomationClass:
             mail.login(MailAutomationClass._USERNAME, MailAutomationClass._PASSWORD)
             mail.select("inbox")
             since_date = target_date.strftime("%d-%b-%Y")
+            #since_date = target_date
             before_date = (target_date + timedelta(days=1)).strftime("%d-%b-%Y")
             status, messages = mail.search(None, 'SINCE', since_date, 'BEFORE', before_date)
             if status != "OK":
@@ -101,6 +101,7 @@ class MailAutomationClass:
                                         subject_name[filename]=msg.get("Subject", "")
                                     except Exception as save_error:
                                         print(f"Failed to save attachment {filename}: {save_error}")
+
                                 # elif content_type == "text/plain" and not body:
                                 #     body = part.get_payload(decode=True).decode(errors="ignore")
                                 #         else:
@@ -119,6 +120,7 @@ class MailAutomationClass:
             print(f"Error connecting to Gmail: {e}")
         return True,subject_name,folder_date_path,attachments
     
+   
     
     @staticmethod
     def fetch_emails_cron_task(target_date):
@@ -386,6 +388,15 @@ class MailAutomationClass:
                                                         print(f"Error extracting text from page {i + 1}: {e}\n\n")
                                         except FileNotFoundError:
                                             print(f"The file  was not found.")
+                                        
+                                        source_folder = rf"{basepath}"
+                                        destination = rf"\\system26\D\Jijo\{basepath}"
+                                        try:
+                                            os.makedirs(os.path.dirname(destination), exist_ok=True)
+                                            shutil.copytree(source_folder, destination, dirs_exist_ok=True)
+                                            print("Folder copied successfully.")
+                                        except Exception as e:
+                                            print(f"Error copying folder: {e}") 
                                     
                                         if invoice_format == "WURTH":
                                             data = Invoice_Automation.convert_to_wurth_column(ttt, value, fileorigin_full, day,subject_name,fileorigin)
@@ -398,6 +409,16 @@ class MailAutomationClass:
                                             # invoicedict["download_excel"]=f"{filename_excel}.xlsx"
                                             invoicelist.append(invoicedict)
                                             cache.set('invoicelist', invoicelist)
+
+                                            source_folder = rf"{basepath}"
+                                            destination = rf"\\system26\D\Jijo\{basepath}"
+                                            try:
+                                                os.makedirs(os.path.dirname(destination), exist_ok=True)
+                                                shutil.copytree(source_folder, destination, dirs_exist_ok=True)
+                                                print("Folder copied successfully.")
+                                            except Exception as e:
+                                                print(f"Error copying folder: {e}") 
+
                                             PurchaseReportServices.add_DataFrame_to_WurthReport(data)
                                         elif invoice_format == "John McGrath":
                                             data = Invoice_Automation.convert_to_McGrath_column(mmm, value, fileorigin_full, day,subject_name,fileorigin)
@@ -409,7 +430,17 @@ class MailAutomationClass:
                                             # invoicedict["download_pdf"]=filename
                                             # invoicedict["download_excel"]=f"{filename_excel}.xlsx"
                                             invoicelist.append(invoicedict)
-                                            cache.set('invoicelist', invoicelist)                                          
+                                            cache.set('invoicelist', invoicelist)
+
+                                            source_folder = rf"{basepath}"
+                                            destination = rf"\\system26\D\Jijo\{basepath}"
+                                            try:
+                                                os.makedirs(os.path.dirname(destination), exist_ok=True)
+                                                shutil.copytree(source_folder, destination, dirs_exist_ok=True)
+                                                print("Folder copied successfully.")
+                                            except Exception as e:
+                                                print(f"Error copying folder: {e}") 
+
                                             PurchaseReportServices.add_DataFrame_to_McGrathReport(data)
                                         elif invoice_format =="YHI AUSTRALIA":
                                             data=Invoice_Automation.convert_to_yhiaustralia(aaa,value,fileorigin_full,day,subject_name,fileorigin)
@@ -422,6 +453,16 @@ class MailAutomationClass:
                                             # invoicedict["download_excel"]=f"{filename_excel}.xlsx"
                                             invoicelist.append(invoicedict)
                                             cache.set('invoicelist', invoicelist)
+
+                                            source_folder = rf"{basepath}"
+                                            destination = rf"\\system26\D\Jijo\{basepath}"
+                                            try:
+                                                os.makedirs(os.path.dirname(destination), exist_ok=True)
+                                                shutil.copytree(source_folder, destination, dirs_exist_ok=True)
+                                                print("Folder copied successfully.")
+                                            except Exception as e:
+                                                print(f"Error copying folder: {e}") 
+
                                             PurchaseReportServices.add_DataFrame_to_YhiaustraliaReport(data)
                                         elif invoice_format =="Repco":
                                             data=Invoice_Automation.convert_to_repco(rrr,value,fileorigin_full,day,subject_name,fileorigin)
@@ -434,11 +475,19 @@ class MailAutomationClass:
                                             # invoicedict["download_excel"]=f"{filename_excel}.xlsx"
                                             invoicelist.append(invoicedict)
                                             cache.set('invoicelist', invoicelist)
-                                            PurchaseReportServices.add_DataFrame_to_RepcoReport(data)
 
+                                            source_folder = rf"{basepath}"
+                                            destination = rf"\\system26\D\Jijo\{basepath}"
+                                            try:
+                                                os.makedirs(os.path.dirname(destination), exist_ok=True)
+                                                shutil.copytree(source_folder, destination, dirs_exist_ok=True)
+                                                print("Folder copied successfully.")
+                                            except Exception as e:
+                                                print(f"Error copying folder: {e}") 
+                                                
+                                            PurchaseReportServices.add_DataFrame_to_RepcoReport(data)
                                         else:
-                                            data = None
-                                        
+                                            continue
                                         PurchaseReport.objects.filter(date=day).delete()
                                         wurth_record=WurthReport.objects.filter(maildate=day).values()
                                         John_McGrath_report=McGrathReport.objects.filter(maildate=day).values()
@@ -541,7 +590,7 @@ class MailAutomationClass:
                                         # file_excel_path=os.path.join(basepath,f"PurchaseReport_{day}.xlsx")
                                         # df.to_excel(file_excel_path, index=False)
                                         source_folder = rf"{basepath}"
-                                        destination = rf"\\system8\D\Oakley\praveen\{basepath}"
+                                        destination = rf"\\system26\D\Jijo\{basepath}"
                                         try:
                                             os.makedirs(os.path.dirname(destination), exist_ok=True)
                                             shutil.copytree(source_folder, destination, dirs_exist_ok=True)
@@ -662,8 +711,8 @@ class Invoice_Automation:
         #     "gst":[globals()[col_mapping.gst_col] for i in range(len(pad(itemno)))],
         #     "selling_price_inc_gst":[globals()[col_mapping.selling_price_inc_gst_col] for i in range(len(pad(itemno)))]
         # })
+
         path_without_extension = os.path.splitext(fileorigin)[0]
-        input_path_without_extension=path_without_extension.replace('out_invoice', 'in_invoice')
         df1.to_excel(f"{path_without_extension}.xlsx", index=False)
         # invoicelist = cache.get('invoicelist')
         # invoicedict=dict()
@@ -676,6 +725,7 @@ class Invoice_Automation:
         # invoicedict["download_excel"]=f"{filename_excel}.xlsx"
         # invoicelist.append(invoicedict)
         # cache.set('invoicelist', invoicelist)
+
         # try:
         #     Invoice=InvoiceInfo(maildate=maildata,supplier=supplier_name,ou_invoice_url=f"{path_without_extension}.xlsx",in_invoice_url=f"{input_path_without_extension}.pdf")
         #     Invoice.save()
@@ -769,7 +819,7 @@ class Invoice_Automation:
         #print(df1)
 
         path_without_extension = os.path.splitext(fileorigin)[0]
-        input_path_without_extension=path_without_extension.replace('out_invoice', 'in_invoice')
+        # input_path_without_extension=path_without_extension.replace('out_invoice', 'in_invoice')
         df1.to_excel(f"{path_without_extension}.xlsx", index=False)
 
         # invoicelist = cache.get('invoicelist')
@@ -866,12 +916,10 @@ class Invoice_Automation:
         #                 })
      
         path_without_extension = os.path.splitext(fileorigin)[0]
-        input_path_without_extension=path_without_extension.replace('out_invoice', 'in_invoice')
         df1.to_excel(f"{path_without_extension}.xlsx", index=False)
+
         # invoicelist = cache.get('invoicelist')
         # invoicedict=dict()
-        # filename_excel=os.path.splitext(filename)[0]
-        # filename_excel=filename_excel.replace('in_invoice','out_invoice')
         # invoicedict["mail_subject"]=mail_subject[fileorigin_scrap]
         # invoicedict["invoice_name"]=fileorigin_scrap
         # invoicedict["supplier"]=supplier_name
@@ -970,19 +1018,21 @@ class Invoice_Automation:
                             "total_incl_gst":pad(total_incl_gst)
                             })
         path_without_extension = os.path.splitext(fileorigin)[0]
-        input_path_without_extension=path_without_extension.replace('out_invoice', 'in_invoice')
-        invoicelist = cache.get('invoicelist')
-        invoicedict=dict()
-        filename_excel=os.path.splitext(filename)[0]
-        filename_excel=filename_excel.replace('in_invoice','out_invoice')
-        invoicedict["mail_subject"]=mail_subject[fileorigin_scrap]
-        invoicedict["invoice_name"]=fileorigin_scrap
-        invoicedict["supplier"]=supplier_name
-        invoicedict["download_pdf"]=filename
-        invoicedict["download_excel"]=f"{filename_excel}.xlsx"
-        invoicelist.append(invoicedict)
-        cache.set('invoicelist', invoicelist)
+        # path_without_extension = os.path.splitext(fileorigin)[0]
         df1.to_excel(f"{path_without_extension}.xlsx", index=False)
+
+        # input_path_without_extension=path_without_extension.replace('out_invoice', 'in_invoice')
+        # filename_excel=os.path.splitext(filename)[0]
+        #filename_excel=filename_excel.replace('in_invoice','out_invoice')
+        # invoicelist = cache.get('invoicelist')
+        # invoicedict=dict()
+        # invoicedict["mail_subject"]=mail_subject[fileorigin_scrap]
+        # invoicedict["invoice_name"]=fileorigin_scrap
+        # invoicedict["supplier"]=supplier_name
+        # invoicedict["download_pdf"]=filename
+        # invoicedict["download_excel"]=f"{filename_excel}.xlsx"
+        # invoicelist.append(invoicedict)
+        # cache.set('invoicelist', invoicelist)
         return df1
 
 class UtilityClasses:
@@ -1151,6 +1201,7 @@ def scrap_for_test(full_file_path):
     else:
         data = None
 
+
 def convert_to_django_media_link(windows_path):
     parts = windows_path.split(os.sep)
     try:
@@ -1250,7 +1301,6 @@ def repco_actualprice(report_i):
     report_i['actual_price']=actual_price
     return report_i
     
-
 
 def generatereport(report,col_map_list,case_col,supplier_name):
     if len(case_col) >=1:

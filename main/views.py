@@ -38,6 +38,7 @@ def reporview(request):
 def generated_report(request):
     return render(request,"generated_report.html")
 
+
 @csrf_exempt  
 def month_view(request):
     if request.method == 'POST':
@@ -58,7 +59,10 @@ def month_view(request):
             return JsonResponse({'detail': 'Month is required.'}, status=400)
         target_folder=f"media/{yearfull}/{month_name}"
         queryset = PurchaseReport.objects.filter(date__startswith=search_prefix).values()
-        df = pd.DataFrame(list(queryset))
+        df1 = pd.DataFrame(list(queryset))
+        df1['date'] = pd.to_datetime(df1['date'], format='%y-%m-%d', errors='coerce')
+        df1['day'] = df1['date'].dt.day
+        df = df1.sort_values(by='day').drop(columns='day')
         df['profit'] = df['profit'].astype(str) + '%'
         df=df.rename(columns={
             'id':'S.NO','supplier':"Supplier",'date':'DATE','part_description':'PART DESCRIPTION','part_number':'PART NUMBER','trade_price':'TRADE PRICE',
@@ -75,6 +79,7 @@ def month_view(request):
         df['SELLING PRICE(Exc.GST)'] = df['SELLING PRICE(Exc.GST)'].astype(float)
         df['GST'] = df['GST'].astype(float)
         df['SELLING PRICE(Inc.GST)'] = df['SELLING PRICE(Inc.GST)'].astype(float)
+        df['S.NO'] = range(1, len(df) + 1)
         file_excel_path=os.path.join(target_folder,f"PurchaseReport_{month_name}.xlsx")
         df.to_excel(file_excel_path, index=False)
         template_path = os.path.join("templatefile", "templatefile.xlsx")
@@ -90,6 +95,7 @@ def month_view(request):
                     header_map[header_value.strip()] = col
 
             matched_columns = [col for col in df.columns if col.strip() in header_map]
+            df = df.reset_index(drop=True)
             print("Matched columns:", matched_columns)
             # Write data to Excel
             for row_idx, row in df.iterrows():
@@ -110,7 +116,7 @@ def month_view(request):
         # file_excel_path=os.path.join(basepath,f"PurchaseReport_{day}.xlsx")
         # df.to_excel(file_excel_path, index=False)
         source_file = output_path
-        destination = rf"\\system8\D\Oakley\praveen\{target_folder}"
+        destination = rf"\\system26\D\Jijo\{target_folder}"
         destination_path = os.path.join(destination, os.path.basename(output_path))
         try:
             #os.makedirs(os.path.dirname(destination), exist_ok=True)
@@ -120,10 +126,9 @@ def month_view(request):
         except Exception as e:
             print(f"Error copying folder: {e}")
 
-        return JsonResponse({'message': f'Month received: {month}'}, status=200)
+        return JsonResponse({'message': f'{month_name} Report Generated'}, status=200)
     
     return JsonResponse({'detail': 'Method not allowed.'}, status=405)
-
 
 
 @csrf_exempt
@@ -227,23 +232,64 @@ def uploadpdf_invoice(request):
                         print(f"The file  was not found.")                    
                     if invoice_format == "wurth":
                         data = Invoice_Automation.convert_to_wurth_column(ttt, value, fileorigin_full, day,subject_name,fileorigin)
+                        source_folder = rf"{target_folder}"
+                        destination = rf"\\system26\D\Jijo\{target_folder}"
+
+                        try:
+                            os.makedirs(os.path.dirname(destination), exist_ok=True)
+                            shutil.copytree(source_folder, destination, dirs_exist_ok=True)
+                            print("Folder copied successfully.")
+                        except Exception as e:
+                            print(f"Error copying folder: {e}")
+
                         PurchaseReportServices.add_DataFrame_to_WurthReport(data)
                     elif invoice_format == "John McGrath":
-                        data = Invoice_Automation.convert_to_McGrath_column(mmm, value, fileorigin_full, day,subject_name,fileorigin)                                        
+                        data = Invoice_Automation.convert_to_McGrath_column(mmm, value, fileorigin_full, day,subject_name,fileorigin)    
+                        source_folder = rf"{target_folder}"
+                        destination = rf"\\system26\D\Jijo\{target_folder}"
+
+                        try:
+                            os.makedirs(os.path.dirname(destination), exist_ok=True)
+                            shutil.copytree(source_folder, destination, dirs_exist_ok=True)
+                            print("Folder copied successfully.")
+                        except Exception as e:
+                            print(f"Error copying folder: {e}")                    
+
                         PurchaseReportServices.add_DataFrame_to_McGrathReport(data)
                     elif invoice_format =="YHI AUSTRALIA":
                         data=Invoice_Automation.convert_to_yhiaustralia(aaa,value,fileorigin_full,day,subject_name,fileorigin)
+
+                        source_folder = rf"{target_folder}"
+                        destination = rf"\\system26\D\Jijo\{target_folder}"
+                        try:
+                            os.makedirs(os.path.dirname(destination), exist_ok=True)
+                            shutil.copytree(source_folder, destination, dirs_exist_ok=True)
+                            print("Folder copied successfully.")
+                        except Exception as e:
+                            print(f"Error copying folder: {e}")
+
                         PurchaseReportServices.add_DataFrame_to_YhiaustraliaReport(data)
                     elif invoice_format =="Repco":
                         data=Invoice_Automation.convert_to_repco(rrr,value,fileorigin_full,day,subject_name,fileorigin)
+
+                        source_folder = rf"{target_folder}"
+                        destination = rf"\\system26\D\Jijo\{target_folder}"
+                        try:
+                            os.makedirs(os.path.dirname(destination), exist_ok=True)
+                            shutil.copytree(source_folder, destination, dirs_exist_ok=True)
+                            print("Folder copied successfully.")
+                        except Exception as e:
+                            print(f"Error copying folder: {e}")
+                            
                         PurchaseReportServices.add_DataFrame_to_RepcoReport(data)
                     else:
-                        data = None
+                        continue
                 PurchaseReport.objects.filter(date=day).delete()
                 wurth_record=WurthReport.objects.filter(maildate=day).values()
                 John_McGrath_report=McGrathReport.objects.filter(maildate=day).values()
                 YHI_report=YhiaustraliaReport.objects.filter(maildate=day).values()
                 Repco_report=RepcoReport.objects.filter(maildate=day).values()
+                
                 if Repco_report.exists():
                     print("Repco_report exist")
                     supplier_name="Repco"
@@ -342,7 +388,7 @@ def uploadpdf_invoice(request):
                 # file_excel_path=os.path.join(basepath,f"PurchaseReport_{day}.xlsx")
                 # df.to_excel(file_excel_path, index=False)
                 source_folder = rf"{target_folder}"
-                destination = rf"\\system8\D\Oakley\praveen\{target_folder}"
+                destination = rf"\\system26\D\Jijo\{target_folder}"
                 try:
                     os.makedirs(os.path.dirname(destination), exist_ok=True)
                     shutil.copytree(source_folder, destination, dirs_exist_ok=True)
@@ -513,8 +559,9 @@ def filecorrection(request):
                     print(f"❌ Template file not found: {template_path}")
                 except Exception as e:
                     print(f"❌ Unexpected error: {e}")
+                
                 source_folder = rf"{target_folder}"
-                destination = rf"\\system8\D\Oakley\praveen\{target_folder}"
+                destination = rf"\\system26\D\Jijo\{target_folder}"
                 try:
                     os.makedirs(os.path.dirname(destination), exist_ok=True)
                     shutil.copytree(source_folder, destination, dirs_exist_ok=True)
@@ -524,6 +571,8 @@ def filecorrection(request):
         return JsonResponse({"status": "success",'message': 'Files converted successfully'})
     else:
         return JsonResponse({'error': "Failed to connect"}, status=500)
+
+    
 
 
 @csrf_exempt
@@ -1152,4 +1201,6 @@ def clear_databse(maildate):
     YhiaustraliaReport.objects.filter(maildate=maildate).delete()
     RepcoReport.objects.filter(maildate=maildate).delete()
 
-#clear_databse('25-06-23')
+#clear_databse('25-07-11')
+#dd=PurchaseReport.objects.filter(date='25-06-26').values()
+# print(dd)

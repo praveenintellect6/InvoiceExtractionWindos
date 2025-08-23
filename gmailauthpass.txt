@@ -4,3 +4,4 @@ intellectorderprocessing@gmail.com = dkxp yqfr idgn vkqy
 
 destination = rf"\\system8\D\Oakley\praveen\{target_folder}"
 destination = rf"\\system8\D\Purchase report\{target_folder}"
+destination = rf"\\system26\D\Jijo"
