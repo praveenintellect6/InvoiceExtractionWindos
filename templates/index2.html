@@ -2,505 +2,299 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <title>invoice pdf Extraction</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background-color: #e6f0ff;
-            /* Light blue background */
-            color: #333;
-        }
+  <meta charset="UTF-8">
+  <title>Invoice PDF Extraction Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <link rel="stylesheet" href="static\style.css">
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #e6f0ff;
+      color: #333;
+    }
 
-        header {
-            background-color: #004aad;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 15px 30px;
-            color: white;
-        }
+    header {
+      background-color: #004aad;
+      color: white;
+      padding: 15px;
+      font-size: 1.3rem;
+      font-weight: bold;
+      text-align: center;
+    }
 
-        .header-title {
-            font-size: 1.5em;
-            font-weight: bold;
-        }
+    .dashboard {
+      display: flex;
+      height: 100vh;
+    }
 
-        .month-form {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
+    .sidebar {
+      width: 220px;
+      background-color: #002f6c;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      padding-top: 20px;
+    }
 
-        .month-label {
-            font-size: 0.8em;
-            color: white;
-            margin-bottom: 5px;
-        }
+    .sidebar button {
+      background: none;
+      border: none;
+      color: white;
+      padding: 12px 20px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background 0.3s;
+    }
 
-        .month-form input[type="month"] {
-            padding: 5px 10px;
-            font-size: 0.9em;
-            border: none;
-            border-radius: 4px;
-            outline: none;
-        }
+    .sidebar button:hover,
+    .sidebar button.active {
+      background-color: #004aad;
+    }
 
-        .month-form button {
-            background-color: #ffffff;
-            color: #004aad;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: background-color 0.3s;
-        }
+    .main-content {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+    }
 
-        .month-form button:hover {
-            background-color: #e0e0e0;
-        }
+    .submit-button {
+      padding: 10px 20px;
+      background-color: #004aad;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
 
-        .settings-link a {
-            color: white;
-            font-size: 1.4em;
-            text-decoration: none;
-        }
-
-        .sr-only {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            padding: 0;
-            margin: -1px;
-            overflow: hidden;
-            clip: rect(0, 0, 0, 0);
-            border: 0;
-        }
-
-        .content {
-            padding: 20px;
-            text-align: center;
-        }
-
-        input[type="date"] {
-            padding: 10px;
-            font-size: 1rem;
-            border: 2px solid #004aad;
-            border-radius: 8px;
-            background-color: #f0f8ff;
-            color: #004aad;
-            outline: none;
-            transition: border-color 0.3s ease-in-out;
-        }
-
-        input[type="date"]:focus {
-            border-color: #002f6c;
-            background-color: #e6f0ff;
-        }
-
-        select.dropdownbox {
-            padding: 10px;
-            font-size: 1rem;
-            border: 2px solid #004aad;
-            border-radius: 8px;
-            background-color: #f0f8ff;
-            color: #004aad;
-            outline: none;
-            transition: border-color 0.3s ease-in-out;
-            appearance: none;
-            /* removes default arrow styling (optional) */
-            -webkit-appearance: none;
-            -moz-appearance: none;
-        }
-
-        select.dropdownbox:focus {
-            border-color: #002f6c;
-            background-color: #e6f0ff;
-        }
-
-        .submit-button {
-            padding: 12px 24px;
-            background-color: #004aad;
-            color: #fff;
-            font-size: 1rem;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: background-color 0.3s ease, transform 0.2s ease;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-
-        .submit-button:hover {
-            background-color: #003380;
-            transform: translateY(-2px);
-        }
-
-        .submit-button:active {
-            background-color: #00275b;
-            transform: scale(0.98);
-        }
-
-        .custom-blue {
-            background-color: #004aad;
-            color: white;
-            border: none;
-        }
-
-        .custom-blue:hover {
-            background-color: #003380;
-        }
-
-        .top-row {
-            display: flex;
-            justify-content: center;
-            /* center the whole row horizontally */
-            align-items: flex-start;
-            /* align items to the top */
-            gap: 20px;
-            /* space between blocks */
-            padding: 20px;
-            flex-wrap: wrap;
-            /* allow wrapping on small screens */
-        }
-
-        .table-container {
-            overflow-x: auto;
-            margin-top: 1rem;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-family: 'Segoe UI', sans-serif;
-            font-size: 14px;
-        }
-
-        thead {
-            background-color: #00275b;
-            color: white;
-        }
-
-        th,
-        td {
-            padding: 12px 16px;
-            text-align: left;
-            border-bottom: 1px solid #ddd;
-        }
-
-        tbody tr:nth-child(even) {
-            background-color: #f9f9f9;
-        }
-
-        tbody tr:hover {
-            background-color: #f1f1f1;
-        }
-
-        a {
-            color: #007BFF;
-            text-decoration: none;
-            font-weight: 500;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-
-        .custom-button {
-            display: inline-block;
-            padding: 10px 20px;
-            color: #00275b;
-            border: 2px solid #00275b;
-            background-color: transparent;
-            border-radius: 6px;
-            text-decoration: none;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .custom-button:hover {
-            background-color: #00275b;
-            color: white;
-        }
-
-        #loadingContainer {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(255, 255, 255, 0.8);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            z-index: 9999;
-        }
-
-        .spinner {
-            border: 6px solid #f3f3f3;
-            border-top: 6px solid #007bff;
-            border-radius: 50%;
-            width: 50px;
-            height: 50px;
-            animation: spin 1s linear infinite;
-            margin-bottom: 10px;
-        }
-
-        @keyframes spin {
-            0% {
-                transform: rotate(0deg);
-            }
-
-            100% {
-                transform: rotate(360deg);
-            }
-        }
-
-        .loading-text {
-            font-size: 18px;
-            color: #333;
-            font-family: Arial, sans-serif;
-        }
-    </style>
+    .submit-button:hover {
+      background-color: #003380;
+    }
+  </style>
 </head>
 
 <body>
+  <div id="app">
+    <header>Invoice PDF Extraction</header>
 
-    <div id="app">
-        <header>
-            <div class="header-title">
-                Invoice PDF Extraction
-            </div>
+    <div class="dashboard">
+      <!-- Sidebar Navigation -->
+      <div class="sidebar">
+        
+        <button :class="{active: activeTab==='excel'}" @click="activeTab='excel'">
+            <i class="fas fa-file-excel"></i> Upload Excel
+        </button>
 
-            <form @submit.prevent="submitMonth" class="row g-2 align-items-end">
-                <div class="col-auto">
-                    <label for="month" class="form-label fw-semibold small">Month Report:</label>
-                    <input type="month" id="month" v-model="selectedMonth" required
-                        class="form-control form-control-sm" />
-                </div>
-                <div class="col-auto">
-                    <button type="submit" class="btn btn-primary btn-sm">Download</button>
-                </div>
-            </form>
+        <button :class="{active: activeTab==='pdf'}" @click="activeTab='pdf'">
+            <i class="fas fa-file-pdf"></i> Upload PDF
+        </button>
 
-            <div class="settings-link">
-                <a href="{% url 'settingsview' %}" class="btn custom-blue" title="View Settings">
-                    <i class="fas fa-cog"></i>
-                </a>
-            </div>
-        </header>
+        <!-- <button :class="{active: activeTab==='invoices'}" @click="activeTab='invoices'">
+          <i class="fas fa-table"></i> Show Invoices
+        </button> -->
+        <button :class="{active: activeTab==='month'}" @click="activeTab='month'">
+            <i class="fas fa-calendar-alt"></i> Month Report
+        </button>
 
+        <button :class="{active: activeTab==='settings'}" @click="activeTab='settings'">
+            <i class="fas fa-cog"></i> Settings
+        </button>
 
-        <div class="top-row">
-            <div class="content">
-                <label for="corr_date">Select Date:</label><br><br>
-                <input type="date" id="corr_date" v-model="corr_date" required>
-            </div>
-            <div class="content">
-                <label for="excelUpload">Upload Excel Files (.xlsx only):</label><br><br>
-                <input type="file" id="excelUpload" ref="fileInput" multiple accept=".xlsx"
-                    @change="handleFileUpload" />
-                <button @click="submitFiles" class="btn custom-blue">Upload excel</button>
-                <div v-if="generate_xlsx" id="loadingContainer">
-                    <div class="spinner"></div>
-                    <div class="loading-text">Excel Processing, please wait...</div>
-                </div>
-            </div>
+        <button :class="{active: activeTab==='add_new_supplier'}" @click="activeTab='add_new_supplier'">
+            <i class="fas fa-building"></i> Add New Supplier
+        </button>
 
-            <div class="content">
-                <form @submit.prevent="submitpdfFiles">
-                    <label for="pdfupload">Upload PDF Files (.pdf only):</label><br><br>
-                    <input type="file" id="pdfupload" multiple accept="application/pdf" @change="handlepdfFiles">
-                    <!-- <ul>
-                        <li v-for="(file, index) in pdfFiles" :key="index">[[ file.name ]]</li>
-                    </ul> -->
-                    <button type="submit" class="btn custom-blue">Upload pdf</button>
-                </form>
-                <div v-if="generate_pdf" id="loadingContainer">
-                    <div class="spinner"></div>
-                    <div class="loading-text">Extraction Processing, please wait...</div>
-                </div>
-            </div>
-        </div>
+        <button :class="{active: activeTab==='edit_case'}" @click="activeTab='edit_case'">
+            <i class="fas fa-tools"></i> Edit Case
+        </button>
 
+        <button :class="{active: activeTab==='column_mapping'}" @click="activeTab='column_mapping'">
+            <i class="fas fa-exchange-alt"></i> Column Mapping
+        </button>
 
-        <div class="row">
-            <div class="content">
-                <table v-if="invoice_list && invoice_list.length">
-                    <thead>
-                        <tr>
-                            <th v-for="(value, key) in invoice_list[0]" :key="key">
-                                [[ key ]]
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="(record, index) in invoice_list" :key="index">
-                            <td v-for="(value, key) in record" :key="key + index">
-                                [[ value ]]
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-                <br>
-            </div>
-        </div>
     </div>
 
-    <!-- </div> stop vuejs  -->
-    <script>
-        const { createApp } = Vue;
+      <!-- Main Content -->
+      <div class="main-content">
+        <!-- Upload Excel -->
+        <div v-if="activeTab==='excel'">
+          <h4>Upload Excel Files</h4>
+          <input type="date" v-model="corr_date" class="form-control w-50 mb-3">
+          <input type="file" multiple accept=".xlsx" @change="handleFileUpload" />
+          <button @click="submitFiles" class="submit-button mt-2">Upload Excel</button>
+        </div>
 
-        createApp({
-            delimiters: ['[[', ']]'],
+        <!-- Upload PDF -->
+        <div v-if="activeTab==='pdf'">
+          <h4>Upload PDF Files</h4>
+          <input type="date" v-model="corr_date" class="form-control w-50 mb-3">
+          <input type="file" multiple accept="application/pdf" @change="handlepdfFiles" />
+          <button @click="submitpdfFiles" class="submit-button mt-2">Upload PDF</button>
+        </div>
 
-            data() {
-                return {
-                    maildate: "",
-                    invoice_list: [],
-                    generate: "",
-                    generate_xlsx:"",
-                    generate_pdf:"",
-                    files: [],
-                    pdfFiles: [],
-                    showTable: false,
-                    corr_date: "",
-                    selectedMonth: '',
-                };
-            },
-            mounted() {
-                this.fetchInvoiceData();
-                const today = new Date();
-                const year = today.getFullYear();
-                const month = String(today.getMonth() + 1).padStart(2, '0');
-                this.selectedMonth = `${year}-${month}`;
-            },
+        <!-- Invoice Table -->
+        <div v-if="activeTab==='invoices'">
+          <h4>Invoice List</h4>
+          <table v-if="invoice_list.length" class="table table-bordered">
+            <thead class="table-dark">
+              <tr>
+                <th v-for="(val, key) in invoice_list[0]" :key="key">[[ key ]]</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(row, i) in invoice_list" :key="i">
+                <td v-for="(val, key) in row" :key="key+i">[[ val ]]</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-            methods: {
-                // send month info for report-----------------------------------------------------
-                submitMonth() {
+        <!-- Month Report -->
+        <div v-if="activeTab==='month'">
+          <h4>Download Month Report</h4>
+          <form @submit.prevent="submitMonth" class="d-flex align-items-center gap-3">
+            <input type="month" v-model="selectedMonth" class="form-control w-25">
+            <button type="submit" class="submit-button">Download</button>
+          </form>
+        </div>
+
+        <!-- add_new_supplier  -->
+        <div v-if="activeTab==='add_new_supplier'">
+          <h4>add_new_supplier</h4>
+          {% include "add_new_supplier.html" %}
+        </div>
+
+        <!-- edit_case -->
+        <div v-if="activeTab==='edit_case'">
+          <h4>edit_case</h4>
+          {% include "edit_case.html" %}
+        </div>
+
+        <!-- column_mapping -->
+        <div v-if="activeTab==='column_mapping'">
+          <h4>column_mapping</h4>
+            {% include "column_mapping.html" %}
+        </div>
+
+        <!-- Settings -->
+        <div v-if="activeTab==='settings'">
+          <h4>Settings</h4>
+          <a href="{% url 'settingsview' %}" class="btn btn-secondary">
+            <i class="fas fa-cog"></i> Open Settings Page
+          </a>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { createApp } = Vue;
+    createApp({
+      delimiters: ['[[', ']]'],
+      data() {
+        return {
+        //  main page variables-------------------------
+        activeTab: 'excel',
+        invoice_list: [],
+        files: [],
+        pdfFiles: [],
+        corr_date: "",
+        selectedMonth: "",
+        //  editcase  variables-------------------------
+        suppliers:[],
+        selectedSupplier:'',
+        case_table_body:[],
+        };
+      },
+      mounted() {
+        this.fetchInvoiceData();
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        this.selectedMonth = `${year}-${month}`;
+        this.fetch_supplier(); 
+      },
+      methods: {
+        // for editcase functions
+        async onSupplierChange() {
+                alert("You selected: " + this.selectedSupplier);
+                try{
                     const baseUrl = window.location.origin;
-                    fetch(`${baseUrl}/month_view/`, {
-                        method: 'POST',
+                    const response = await axios.post(`${baseUrl}/showcases/`,{
+                        supplier_id: this.selectedSupplier
+                    },
+                    {
                         headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify({ month: this.selectedMonth })
-                    })
-                        .then(response => response.json())
-                        .then(data => {
-                            if (data.message) {
-                                alert('✅ ' + data.message);
-                            } else {
-                                alert('❌ ' + (data.detail || 'Submission failed.'));
-                            }
-                        })
-                        .catch(error => {
-                            console.error('Error:', error);
-                            alert('❌ Request failed.');
-                        });
-                },
-                // display mails info as table----------------------------------------------------------
-                async fetchInvoiceData() {
-                    this.invoice_list = [];
-                    try {
-                        const baseUrl = window.location.origin;
-                        const response = await axios.get(`${baseUrl}/showunseen_mails/`);
-                        this.invoice_list = response.data.invoice_list;
-                        console.log("invoice response:", this.invoice_list);
-                    } catch (error) {
-                        console.error("Error fetching data:", error);
+                        "X-Requested-With": "XMLHttpRequest", 
+                        "Content-Type": "application/json"
+                        }
                     }
-                },
-                //uploading excelsheet option--------------------------------------------------------------
-                handleFileUpload(event) {
-                    const selectedFiles = Array.from(event.target.files);
-                    // Filter files by .xlsx extension only
-                    this.files = selectedFiles.filter(file =>
-                        file.name.toLowerCase().endsWith('.xlsx')
-                    );
-                },
-                async submitFiles() {
-                     this.generate_xlsx = "excel Processing....";
-                    if (this.files.length === 0) {
-                        alert('Please select at least one .xlsx file.');
-                        return;
-                    }
+                );
+                
+                this.case_table_body = response.data.casedata;
+                alert(JSON.stringify(this.case_table_body, null, 2));
 
-                    const formData = new FormData();
-                    this.files.forEach(file => {
-                        formData.append('files', file);
-                    });
-
-                    formData.append('corr_date', this.corr_date)
-                    try {
-                        const baseUrl = window.location.origin;
-                        const response = await fetch(`${baseUrl}/filecorrection/`, {
-                            method: 'POST',
-                            body: formData
-                        });
-                        const result = await response.json();
-                         this.generate_xlsx="";
-                        alert(result.message || 'Files uploaded!');
-                    } catch (error) {
-                        alert('Upload failed!');
-                        console.error(error);
-                    }
-                },
-                //pdf uploading option-------------------------------------------------------------------------
-                handlepdfFiles(event) {
-                    const selectedFiles = Array.from(event.target.files);
-                    // Optional: Filter only PDFs
-                    this.pdfFiles = selectedFiles.filter(file => file.type === 'application/pdf');
-                },
-                submitpdfFiles() {
-                    this.generate_pdf = "Pdf Processing...."
-                    if (this.pdfFiles.length === 0) {
-                        alert('No PDF files selected.');
-                        return;
-                    }
-                    const formData = new FormData();
-
-                    this.pdfFiles.forEach((file, index) => {
-                        formData.append('files', file);
-                    });
-                    formData.append('corr_date', this.corr_date)
-
-                    const baseUrl = window.location.origin;
-
-                    fetch(`${baseUrl}/uploadpdf_invoice/`, {
-                        method: 'POST',
-                        body: formData
-                    })
-                        .then(response => {
-                            if (!response.ok) throw new Error("Upload failed");
-                            return response.json();
-                        })
-                        .then(data => {
-                             this.generate_pdf ="";
-                            alert('PDFs uploaded successfully!');
-                            console.log(data);
-                        })
-                        .catch(error => {
-                            console.error(error);
-                            alert('Failed to upload files.');
-                        });
+                } catch (error) {
+                    console.error("Error fetching suppliers:", error);
                 }
+                },
+        async fetch_supplier(){
+             try{
+                    const baseUrl = window.location.origin;
+                    const response = await axios.get(`${baseUrl}/get_suppliers/`);
+                    this.suppliers = response.data;
+                } catch (error) {
+                    console.error("Error fetching suppliers:", error);
+                }
+        },
 
-            }
-        }).mount('#app');
-    </script>
-
-
+        // for main page functions 
+        async fetchInvoiceData() {
+          try {
+            const baseUrl = window.location.origin;
+            const res = await axios.get(`${baseUrl}/showunseen_mails/`);
+            this.invoice_list = res.data.invoice_list;
+          } catch (err) {
+            console.error(err);
+          }
+        },
+        handleFileUpload(e) {
+          this.files = Array.from(e.target.files).filter(f => f.name.endsWith('.xlsx'));
+        },
+        async submitFiles() {
+          if (!this.files.length) { alert("No Excel selected"); return; }
+          const fd = new FormData();
+          this.files.forEach(f => fd.append("files", f));
+          fd.append("corr_date", this.corr_date);
+          await fetch(`${window.location.origin}/filecorrection/`, { method: "POST", body: fd });
+          alert("Excel uploaded");
+        },
+        handlepdfFiles(e) {
+          this.pdfFiles = Array.from(e.target.files).filter(f => f.type === "application/pdf");
+        },
+        async submitpdfFiles() {
+          if (!this.pdfFiles.length) { alert("No PDF selected"); return; }
+          const fd = new FormData();
+          this.pdfFiles.forEach(f => fd.append("files", f));
+          fd.append("corr_date", this.corr_date);
+          await fetch(`${window.location.origin}/uploadpdf_invoice/`, { method: "POST", body: fd });
+          alert("PDF uploaded");
+        },
+        async submitMonth() {
+          await fetch(`${window.location.origin}/month_view/`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ month: this.selectedMonth })
+          });
+          alert("Month Report Requested");
+        }
+      }
+    }).mount("#app");
+  </script>
 </body>
-
 </html>

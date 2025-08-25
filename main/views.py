@@ -112,19 +112,14 @@ def month_view(request):
             print(f" Template file not found: {template_path}")
         except Exception as e:
             print(f" Unexpected error: {e}")
-        # random_number = random.randint(100, 999)
-        # file_excel_path=os.path.join(basepath,f"PurchaseReport_{day}.xlsx")
-        # df.to_excel(file_excel_path, index=False)
-        source_file = output_path
-        destination = rf"\\system26\D\Jijo\{target_folder}"
-        destination_path = os.path.join(destination, os.path.basename(output_path))
-        try:
-            #os.makedirs(os.path.dirname(destination), exist_ok=True)
-            #shutil.copytree(source_folder, destination, dirs_exist_ok=True)
-            shutil.copy(source_file, destination_path)
-            print("Folder copied successfully.")
-        except Exception as e:
-            print(f"Error copying folder: {e}")
+        # source_file = output_path
+        # destination = rf"\\system26\D\Jijo\{target_folder}"
+        # destination_path = os.path.join(destination, os.path.basename(output_path))
+        # try:
+        #     shutil.copy(source_file, destination_path)
+        #     print("Folder copied successfully.")
+        # except Exception as e:
+        #     print(f"Error copying folder: {e}")
 
         return JsonResponse({'message': f'{month_name} Report Generated'}, status=200)
     
@@ -230,56 +225,57 @@ def uploadpdf_invoice(request):
                                     print(f"Error extracting text from page {i + 1}: {e}\n\n")
                     except FileNotFoundError:
                         print(f"The file  was not found.")                    
+                    
                     if invoice_format == "wurth":
                         data = Invoice_Automation.convert_to_wurth_column(ttt, value, fileorigin_full, day,subject_name,fileorigin)
-                        source_folder = rf"{target_folder}"
-                        destination = rf"\\system26\D\Jijo\{target_folder}"
+                        # source_folder = rf"{target_folder}"
+                        # destination = rf"\\system26\D\Jijo\{target_folder}"
 
-                        try:
-                            os.makedirs(os.path.dirname(destination), exist_ok=True)
-                            shutil.copytree(source_folder, destination, dirs_exist_ok=True)
-                            print("Folder copied successfully.")
-                        except Exception as e:
-                            print(f"Error copying folder: {e}")
+                        # try:
+                        #     os.makedirs(os.path.dirname(destination), exist_ok=True)
+                        #     shutil.copytree(source_folder, destination, dirs_exist_ok=True)
+                        #     print("Folder copied successfully.")
+                        # except Exception as e:
+                        #     print(f"Error copying folder: {e}")
 
                         PurchaseReportServices.add_DataFrame_to_WurthReport(data)
                     elif invoice_format == "John McGrath":
                         data = Invoice_Automation.convert_to_McGrath_column(mmm, value, fileorigin_full, day,subject_name,fileorigin)    
-                        source_folder = rf"{target_folder}"
-                        destination = rf"\\system26\D\Jijo\{target_folder}"
+                        # source_folder = rf"{target_folder}"
+                        # destination = rf"\\system26\D\Jijo\{target_folder}"
 
-                        try:
-                            os.makedirs(os.path.dirname(destination), exist_ok=True)
-                            shutil.copytree(source_folder, destination, dirs_exist_ok=True)
-                            print("Folder copied successfully.")
-                        except Exception as e:
-                            print(f"Error copying folder: {e}")                    
+                        # try:
+                        #     os.makedirs(os.path.dirname(destination), exist_ok=True)
+                        #     shutil.copytree(source_folder, destination, dirs_exist_ok=True)
+                        #     print("Folder copied successfully.")
+                        # except Exception as e:
+                        #     print(f"Error copying folder: {e}")                    
 
                         PurchaseReportServices.add_DataFrame_to_McGrathReport(data)
                     elif invoice_format =="YHI AUSTRALIA":
                         data=Invoice_Automation.convert_to_yhiaustralia(aaa,value,fileorigin_full,day,subject_name,fileorigin)
 
-                        source_folder = rf"{target_folder}"
-                        destination = rf"\\system26\D\Jijo\{target_folder}"
-                        try:
-                            os.makedirs(os.path.dirname(destination), exist_ok=True)
-                            shutil.copytree(source_folder, destination, dirs_exist_ok=True)
-                            print("Folder copied successfully.")
-                        except Exception as e:
-                            print(f"Error copying folder: {e}")
+                        # source_folder = rf"{target_folder}"
+                        # destination = rf"\\system26\D\Jijo\{target_folder}"
+                        # try:
+                        #     os.makedirs(os.path.dirname(destination), exist_ok=True)
+                        #     shutil.copytree(source_folder, destination, dirs_exist_ok=True)
+                        #     print("Folder copied successfully.")
+                        # except Exception as e:
+                        #     print(f"Error copying folder: {e}")
 
                         PurchaseReportServices.add_DataFrame_to_YhiaustraliaReport(data)
                     elif invoice_format =="Repco":
                         data=Invoice_Automation.convert_to_repco(rrr,value,fileorigin_full,day,subject_name,fileorigin)
 
-                        source_folder = rf"{target_folder}"
-                        destination = rf"\\system26\D\Jijo\{target_folder}"
-                        try:
-                            os.makedirs(os.path.dirname(destination), exist_ok=True)
-                            shutil.copytree(source_folder, destination, dirs_exist_ok=True)
-                            print("Folder copied successfully.")
-                        except Exception as e:
-                            print(f"Error copying folder: {e}")
+                        # source_folder = rf"{target_folder}"
+                        # destination = rf"\\system26\D\Jijo\{target_folder}"
+                        # try:
+                        #     os.makedirs(os.path.dirname(destination), exist_ok=True)
+                        #     shutil.copytree(source_folder, destination, dirs_exist_ok=True)
+                        #     print("Folder copied successfully.")
+                        # except Exception as e:
+                        #     print(f"Error copying folder: {e}")
                             
                         PurchaseReportServices.add_DataFrame_to_RepcoReport(data)
                     else:
@@ -384,17 +380,14 @@ def uploadpdf_invoice(request):
                     print(f"❌ Template file not found: {template_path}")
                 except Exception as e:
                     print(f"❌ Unexpected error: {e}")
-                # random_number = random.randint(100, 999)
-                # file_excel_path=os.path.join(basepath,f"PurchaseReport_{day}.xlsx")
-                # df.to_excel(file_excel_path, index=False)
-                source_folder = rf"{target_folder}"
-                destination = rf"\\system26\D\Jijo\{target_folder}"
-                try:
-                    os.makedirs(os.path.dirname(destination), exist_ok=True)
-                    shutil.copytree(source_folder, destination, dirs_exist_ok=True)
-                    print("Folder copied successfully.")
-                except Exception as e:
-                    print(f"Error copying folder: {e}")
+                # source_folder = rf"{target_folder}"
+                # destination = rf"\\system26\D\Jijo\{target_folder}"
+                # try:
+                #     os.makedirs(os.path.dirname(destination), exist_ok=True)
+                #     shutil.copytree(source_folder, destination, dirs_exist_ok=True)
+                #     print("Folder copied successfully.")
+                # except Exception as e:
+                #     print(f"Error copying folder: {e}")
                 return JsonResponse({"status": "success",'message': 'Files converted successfully'})
     else:
         return JsonResponse({'error': "Failed to connect"}, status=500)
@@ -560,14 +553,14 @@ def filecorrection(request):
                 except Exception as e:
                     print(f"❌ Unexpected error: {e}")
                 
-                source_folder = rf"{target_folder}"
-                destination = rf"\\system26\D\Jijo\{target_folder}"
-                try:
-                    os.makedirs(os.path.dirname(destination), exist_ok=True)
-                    shutil.copytree(source_folder, destination, dirs_exist_ok=True)
-                    print("Folder copied successfully.")
-                except Exception as e:
-                    print(f"Error copying folder: {e}")
+                # source_folder = rf"{target_folder}"
+                # destination = rf"\\system26\D\Jijo\{target_folder}"
+                # try:
+                #     os.makedirs(os.path.dirname(destination), exist_ok=True)
+                #     shutil.copytree(source_folder, destination, dirs_exist_ok=True)
+                #     print("Folder copied successfully.")
+                # except Exception as e:
+                #     print(f"Error copying folder: {e}")
         return JsonResponse({"status": "success",'message': 'Files converted successfully'})
     else:
         return JsonResponse({'error': "Failed to connect"}, status=500)

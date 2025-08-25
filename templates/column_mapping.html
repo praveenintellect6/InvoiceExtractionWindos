@@ -1,0 +1,106 @@
+<div>
+    <!-- column mapping field start -->
+    <div id="column_mapping_view"  class="content">
+            <form class="form-container">
+                <label for="column_supplier_select"></label>
+                <select class="dropdownbox" id="column_supplier_select" name="column_supplier_select">
+                </select>
+            </form>
+
+            <div class="content" style="text-align: center; padding: 20px;">
+                <table id="reportTable" style="margin: 0 auto; border-collapse: collapse; width: 90%; display: none;">
+                    <thead>
+                        <tr style="background-color: #f2f2f2;">
+                            <th>Supplier</th>
+                            <th>Date</th>
+                            <th>Part Description</th>
+                            <th>Part Number</th>
+                            <th>Trade Price</th>
+                            <th>Total Count</th>
+                            <th>Purchase Count</th>
+                            <th>Total Price</th>
+                            <th>Actual Price</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportTableBody">
+                        <!-- Data will be dynamically inserted here -->
+                    </tbody>
+                </table>
+            </div>
+
+
+
+            <div class="content">
+                <form class="form-container">
+                    <div class="form-row">
+                        <label for="supplier_col">Supplier:</label>
+                        <select class="dropdownboxsmall" id="supplier_col" name="supplier_col"></select>
+                    </div>
+                    <div class="form-row">
+                        <label for="supplier_col">date:</label>
+                        <select class="dropdownboxsmall" id="date_col" name="date_col"></select>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="supplier_col">part_description:</label>
+                        <select class="dropdownboxsmall" id="part_description_col" name="part_description_col"></select>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="supplier_col">part_number:</label>
+                        <select class="dropdownboxsmall" id="part_number_col" name="part_number_col">
+                        </select><br>
+                    </div>
+                    <div class="form-row">
+                        <label for="supplier_col">trade_price:</label>
+                        <select class="dropdownboxsmall" id="trade_price_col" name="trade_price_col">
+                        </select><br>
+                    </div>
+                    <div class="form-row">
+                        <label for="supplier_col">total_count:</label>
+                        <select class="dropdownboxsmall" id="total_count_col" name="total_count_col">
+                        </select><br>
+                    </div>
+                    <div class="form-row">
+                        <label for="supplier_col">purchase_count:</label>
+                        <select class="dropdownboxsmall" id="purchase_count_col" name="purchase_count_col">
+                        </select><br>
+                    </div>
+                    <div class="form-row">
+                        <label for="supplier_col">total_price:</label>
+                        <select class="dropdownboxsmall" id="total_price_col" name="total_price_col">
+                        </select><br>
+                    </div>
+                    <div class="form-row">
+                        <label for="supplier_col">actual_price:</label>
+                        <select class="dropdownboxsmall" id="actual_price_col" name="actual_price_col">
+                        </select><br>
+                    </div>
+                    <div class="form-row">
+                        <label for="supplier_col"> profit:</label>
+                        <select class="dropdownboxsmall" id="profit_col" name="profit_col">
+                        </select><br>
+                    </div>
+                    <div class="form-row">
+                        <label for="supplier_col">selling_price_exc_gst:</label>
+                        <select class="dropdownboxsmall" id="selling_price_exc_gst_col"
+                            name="selling_price_exc_gst_col">
+                        </select><br>
+                    </div>
+                    <div class="form-row">
+                        <label for="supplier_col">gst:</label>
+                        <select class="dropdownboxsmall" id="gst_col" name="gst_col">
+                        </select><br>
+                    </div>
+                    <div class="form-row">
+                        <label for="supplier_col">selling_price_inc_gst:</label>
+                        <select class="dropdownboxsmall" id="selling_price_inc_gst_col"
+                            name="selling_price_inc_gst_col">
+                        </select><br>
+                    </div>
+                    <button id="add_column_mapping" class="btn custom-blue" type="submit">submit</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
