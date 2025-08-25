@@ -109,9 +109,9 @@ def month_view(request):
             wb.save(output_path)
             print(f"✅ Workbook saved to: {output_path}")
         except FileNotFoundError:
-            print(f"❌ Template file not found: {template_path}")
+            print(f" Template file not found: {template_path}")
         except Exception as e:
-            print(f"❌ Unexpected error: {e}")
+            print(f" Unexpected error: {e}")
         # random_number = random.randint(100, 999)
         # file_excel_path=os.path.join(basepath,f"PurchaseReport_{day}.xlsx")
         # df.to_excel(file_excel_path, index=False)
