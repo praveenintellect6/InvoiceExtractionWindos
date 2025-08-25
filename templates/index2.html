@@ -198,7 +198,7 @@
       delimiters: ['[[', ']]'],
       data() {
         return {
-        //  main page variables-------------------------
+        //  main page variables--------------------------
         activeTab: 'excel',
         invoice_list: [],
         files: [],
@@ -219,6 +219,27 @@
             gst: "",
             selling_price_inc_gst: ""
             },
+        // column Mapping variables---------------------
+        selectedSupplierColumn:'',
+        colMap:[],
+        colMapFul:[],
+        ColCase:{
+            supplierid:'',
+            supplier_col:'',
+            date_col:'',
+            part_description_col:'',
+            part_number_col:'',
+            trade_price_col:'',
+            total_count_col:'',
+            purchase_count_col:'',
+            total_price_col:'',
+            actual_price_col:'',
+            profit_col:'',
+            selling_price_exc_gst_col:'',
+            gst_col:'',
+            selling_price_inc_gst_col:'',
+        },
+        
         };
       },
       mounted() {
@@ -230,6 +251,77 @@
         this.fetch_supplier(); 
       },
       methods: {
+        // for column mapping functions
+        async addColumnMapping(){
+            const baseUrl = window.location.origin;
+            this.ColCase.supplierid = this.selectedSupplierColumn;
+            const response = await axios.post(
+                `${baseUrl}/create_column_mapping/`, 
+                new URLSearchParams(this.ColCase),
+                {
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                    }
+                }
+            );
+            if (response.data.status === 'success') {
+                alert("Columns mapping successful!");
+                this.ColCase={
+                    supplierid:'',
+                    supplier_col:'',
+                    date_col:'',
+                    part_description_col:'',
+                    part_number_col:'',
+                    trade_price_col:'',
+                    total_count_col:'',
+                    purchase_count_col:'',
+                    total_price_col:'',
+                    actual_price_col:'',
+                    profit_col:'',
+                    selling_price_exc_gst_col:'',
+                    gst_col:'',
+                    selling_price_inc_gst_col:'',
+                }
+            } else {
+                console.error("Failed to map columns:", response.data.message);
+            }
+
+
+        },
+
+        async onColumnSupplierChange(){
+            this.colMapFul=[];
+            this.colMap=[];
+            const baseUrl = window.location.origin;
+            try{
+            const response2 = await axios.post(
+            `${baseUrl}/get_suppliers_headers/`,
+                new URLSearchParams({ selected_value: this.selectedSupplierColumn }),
+                {
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    }
+                }
+            );
+            this.colMapFul = response2.data;
+            }catch(error){
+                alert("error:");
+            }
+            const response = await axios.post(`${baseUrl}/get_suppliers_headers_value`,
+                new URLSearchParams({ selected_value: this.selectedSupplierColumn }),
+                {
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded",
+                    }
+                }
+        );
+        if (response.data.status === "success") {
+            this.colMap = response.data.col_map;
+            
+        } else {
+            console.error("Failed to fetch column mapping:", response.data.message);
+        }
+        },
         // for editcase functions
         async addNewCase() {
             try {

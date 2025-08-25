@@ -3,12 +3,17 @@
     <div id="column_mapping_view"  class="content">
             <form class="form-container">
                 <label for="column_supplier_select"></label>
-                <select class="dropdownbox" id="column_supplier_select" name="column_supplier_select">
-                </select>
+                    <label for="column_supplier_select"></label>
+                        <select class="dropdownbox" id="column_supplier_select" v-model="selectedSupplierColumn" @change="onColumnSupplierChange">
+                            <option value="" disabled selected>-- Select Supplier --</option>
+                            <option v-for="supplier in suppliers" :key="supplier.id" :value="supplier.id">
+                                [[ supplier.supplier_name ]]
+                            </option>
+                        </select>
             </form>
 
-            <div class="content" style="text-align: center; padding: 20px;">
-                <table id="reportTable" style="margin: 0 auto; border-collapse: collapse; width: 90%; display: none;">
+            <div v-if="colMap.length > 0" class="content" style="text-align: center; padding: 20px;">
+                <table id="reportTable" style="margin: 0 auto; border-collapse: collapse; width: 90%;">
                     <thead>
                         <tr style="background-color: #f2f2f2;">
                             <th>Supplier</th>
@@ -22,84 +27,161 @@
                             <th>Actual Price</th>
                         </tr>
                     </thead>
+                    <!-- <tbody id="reportTableBody">
+                        <tr>
+                            <td>hello</td>
+                        </tr>
+                    </tbody> -->
                     <tbody id="reportTableBody">
-                        <!-- Data will be dynamically inserted here -->
+                        <tr v-for="(item, index) in colMap" :key="index">
+                            <td>[[ item.supplier_col ]]</td>
+                            <td>[[ item.date_col ]]</td>
+                            <td>[[ item.part_description_col ]]</td>
+                            <td>[[ item.part_number_col ]]</td>
+                            <td>[[ item.trade_price_col ]]</td>
+                            <td>[[ item.total_count_col ]]</td>
+                            <td>[[ item.purchase_count_col ]]</td>
+                            <td>[[ item.total_price_col ]]</td>
+                            <td>[[ item.actual_price_col ]]</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
 
 
-
             <div class="content">
-                <form class="form-container">
+                <div class="form-container">
                     <div class="form-row">
                         <label for="supplier_col">Supplier:</label>
-                        <select class="dropdownboxsmall" id="supplier_col" name="supplier_col"></select>
+                        <select class="dropdownboxsmall" id="supplier_col" name="supplier_col" v-model="ColCase.supplier_col">
+                            <option v-for="(value, key) in colMapFul" :key="key" :value="value" >
+                                <span v-if="key === 'id'"></span>
+                                <span v-else>[[ value ]]</span>
+                            </option>
+                        </select>
                     </div>
+
                     <div class="form-row">
-                        <label for="supplier_col">date:</label>
-                        <select class="dropdownboxsmall" id="date_col" name="date_col"></select>
+                        <label for="date_col">date:</label>
+                        <select class="dropdownboxsmall" id="date_col" name="date_col" v-model="ColCase.date_col">
+                            <option v-for="(value, key) in colMapFul" :key="key" :value="value">
+                                <span v-if="key === 'id'"></span>
+                                <span v-else>[[ value ]]</span>
+                            </option>
+                        </select>
                     </div>
 
                     <div class="form-row">
                         <label for="supplier_col">part_description:</label>
-                        <select class="dropdownboxsmall" id="part_description_col" name="part_description_col"></select>
+                        <select class="dropdownboxsmall" id="part_description_col" name="part_description_col" v-model="ColCase.part_description_col">
+                            <option v-for="(value, key) in colMapFul" :key="key" :value="value">
+                                <span v-if="key === 'id'"></span>
+                                <span v-else>[[ value ]]</span>
+                            </option>
+                        </select>
                     </div>
 
                     <div class="form-row">
                         <label for="supplier_col">part_number:</label>
-                        <select class="dropdownboxsmall" id="part_number_col" name="part_number_col">
+                        <select class="dropdownboxsmall" id="part_number_col" name="part_number_col" v-model="ColCase.part_number_col">
+                            <option v-for="(value, key) in colMapFul" :key="key" :value="value">
+                                <span v-if="key === 'id'"></span>
+                                <span v-else>[[ value ]]</span>
+                            </option>
                         </select><br>
                     </div>
+
                     <div class="form-row">
                         <label for="supplier_col">trade_price:</label>
-                        <select class="dropdownboxsmall" id="trade_price_col" name="trade_price_col">
+                        <select class="dropdownboxsmall" id="trade_price_col" name="trade_price_col" v-model="ColCase.trade_price_col">
+                            <option v-for="(value, key) in colMapFul" :key="key" :value="value">
+                                <span v-if="key === 'id'"></span>
+                                <span v-else>[[ value ]]</span>
+                            </option>
                         </select><br>
                     </div>
+
                     <div class="form-row">
                         <label for="supplier_col">total_count:</label>
-                        <select class="dropdownboxsmall" id="total_count_col" name="total_count_col">
+                        <select class="dropdownboxsmall" id="total_count_col" name="total_count_col" v-model="ColCase.total_count_col">
+                            <option v-for="(value, key) in colMapFul" :key="key" :value="value">
+                                <span v-if="key === 'id'"></span>
+                                <span v-else>[[ value ]]</span>
+                            </option>
                         </select><br>
                     </div>
+
                     <div class="form-row">
                         <label for="supplier_col">purchase_count:</label>
-                        <select class="dropdownboxsmall" id="purchase_count_col" name="purchase_count_col">
+                        <select class="dropdownboxsmall" id="purchase_count_col" name="purchase_count_col" v-model="ColCase.purchase_count_col">
+                            <option v-for="(value, key) in colMapFul" :key="key" :value="value">
+                                <span v-if="key === 'id'"></span>
+                                <span v-else>[[ value ]]</span>
+                            </option>
                         </select><br>
                     </div>
+
                     <div class="form-row">
                         <label for="supplier_col">total_price:</label>
-                        <select class="dropdownboxsmall" id="total_price_col" name="total_price_col">
+                        <select class="dropdownboxsmall" id="total_price_col" name="total_price_col" v-model="ColCase.total_price_col">
+                            <option v-for="(value, key) in colMapFul" :key="key" :value="value">
+                                <span v-if="key === 'id'"></span>
+                                <span v-else>[[ value ]]</span>
+                            </option>
                         </select><br>
                     </div>
+
                     <div class="form-row">
                         <label for="supplier_col">actual_price:</label>
-                        <select class="dropdownboxsmall" id="actual_price_col" name="actual_price_col">
+                        <select class="dropdownboxsmall" id="actual_price_col" name="actual_price_col" v-model="ColCase.actual_price_col">
+                            <option v-for="(value, key) in colMapFul" :key="key" :value="value">
+                                <span v-if="key === 'id'"></span>
+                                <span v-else>[[ value ]]</span>
+                            </option>
                         </select><br>
                     </div>
+
                     <div class="form-row">
                         <label for="supplier_col"> profit:</label>
-                        <select class="dropdownboxsmall" id="profit_col" name="profit_col">
+                        <select class="dropdownboxsmall" id="profit_col" name="profit_col" v-model="ColCase.profit_col">
+                            <option v-for="(value, key) in colMapFul" :key="key" :value="value">
+                                <span v-if="key === 'id'"></span>
+                                <span v-else>[[ value ]]</span>
+                            </option>
                         </select><br>
                     </div>
+
                     <div class="form-row">
                         <label for="supplier_col">selling_price_exc_gst:</label>
-                        <select class="dropdownboxsmall" id="selling_price_exc_gst_col"
-                            name="selling_price_exc_gst_col">
+                        <select class="dropdownboxsmall" id="selling_price_exc_gst_col" name="selling_price_exc_gst_col" v-model="ColCase.selling_price_exc_gst_col">
+                            <option v-for="(value, key) in colMapFul" :key="key" :value="value">
+                                <span v-if="key === 'id'"></span>
+                                <span v-else>[[ value ]]</span>
+                            </option>
                         </select><br>
                     </div>
+
                     <div class="form-row">
                         <label for="supplier_col">gst:</label>
-                        <select class="dropdownboxsmall" id="gst_col" name="gst_col">
+                        <select class="dropdownboxsmall" id="gst_col" name="gst_col" v-model="ColCase.gst_col">
+                            <option v-for="(value, key) in colMapFul" :key="key" :value="value">
+                                <span v-if="key === 'id'"></span>
+                                <span v-else>[[ value ]]</span>
+                            </option>
                         </select><br>
                     </div>
+
                     <div class="form-row">
                         <label for="supplier_col">selling_price_inc_gst:</label>
-                        <select class="dropdownboxsmall" id="selling_price_inc_gst_col"
-                            name="selling_price_inc_gst_col">
+                        <select class="dropdownboxsmall" id="selling_price_inc_gst_col" name="selling_price_inc_gst_col" v-model="ColCase.selling_price_inc_gst_col">
+                            <option v-for="(value, key) in colMapFul" :key="key" :value="value">
+                                <span v-if="key === 'id'"></span>
+                                <span v-else>[[ value ]]</span>
+                            </option>
                         </select><br>
                     </div>
-                    <button id="add_column_mapping" class="btn custom-blue" type="submit">submit</button>
-                </form>
+                    <button @click="addColumnMapping" id="add_column_mapping" class="btn custom-blue" type="submit">submit</button>
+                </div>
             </div>
         </div>
     </div>

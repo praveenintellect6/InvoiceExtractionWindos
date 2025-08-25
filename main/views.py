@@ -885,12 +885,13 @@ def create_column_mapping(request):
                 supplier = Supplier.objects.filter(id=supplierid).first()
                 if not supplier:
                     raise ValueError("Supplier not found.")
-                supplier_name=supplier.supplier_name
-                newmapping=ColumnMapping.objects.create(supplier_col=supplier_name,date_col=date_col,part_description_col=part_description_col,
-                                                        part_number_col=part_number_col,trade_price_col=trade_price_col,total_count_col=total_count_col,purchase_count_col=purchase_count_col,
-                                                        total_price_col=total_price_col,actual_price_col=actual_price_col,profit_col=profit_col,selling_price_exc_gst_col=selling_price_exc_gst_col,
-                                                        gst_col=gst_col,selling_price_inc_gst_col=selling_price_inc_gst_col)
-                newmapping.save()
+                # supplier_name=supplier.supplier_name
+                # newmapping=ColumnMapping.objects.create(supplier_col=supplier_name,date_col=date_col,part_description_col=part_description_col,
+                #                                         part_number_col=part_number_col,trade_price_col=trade_price_col,total_count_col=total_count_col,purchase_count_col=purchase_count_col,
+                #                                         total_price_col=total_price_col,actual_price_col=actual_price_col,profit_col=profit_col,selling_price_exc_gst_col=selling_price_exc_gst_col,
+                #                                         gst_col=gst_col,selling_price_inc_gst_col=selling_price_inc_gst_col)
+                # newmapping.save()
+                print("data================",data)
                 return JsonResponse({'status': 'success', 'message': 'columns mapping successfull'})
             except Exception as e:
                 print(f"Unexpected error: {str(e)}")
@@ -922,12 +923,10 @@ def get_suppliers_headers(request):
             col_map=ColumnMapping.objects.filter(supplier_col=suppliername).values().first()
             if col_map:
                 col_map_list = list(col_map.values())
-                print(col_map_list)
         supplier_table_mapping = cache.get('supplier_table_name')
         supplier_table_name= supplier_table_mapping[suppliername]
         supplier_table_name= supplier_table_name[2:]
     return JsonResponse(supplier_table_name, safe=False)
-    #return JsonResponse({'status': 'success', 'message': 'Data received'})
 
 
 #get supplier names
