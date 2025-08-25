@@ -4,12 +4,12 @@
     <div class="container-box">
             <label for="supplier_select"></label>
                 <select class="dropdownbox" id="supplier_select" v-model="selectedSupplier" @change="onSupplierChange">
-                    <option value="">--Select Supplier--</option>
+                    <option value="" disabled selected>-- Select Supplier --</option>
                     <option v-for="supplier in suppliers" :key="supplier.id" :value="supplier.id">
-                    [[ supplier.supplier_name ]]
+                        [[ supplier.supplier_name ]]
                     </option>
                 </select>
-                <p v-if="selectedSupplier">Selected: [[ selectedSupplier ]]</p>
+            <p v-if="selectedSupplier">Selected: [[ selectedSupplier ]]</p>
             <br><br>
             <table id="myTable" border="1" >
                 <thead>
@@ -25,7 +25,7 @@
                     </tr>
                 </thead>
                 <tbody id="tableBody">
-                    <tr v-for="item in case_table_body" :key="index">
+                    <tr v-for="(item, index) in case_table_body" :key="index">
                         <td>[[ item.minvalue ]]</td>
                         <td>[[ item.maxvalue ]]</td>
                         <td>[[ item.actual_price ]]</td>
@@ -34,24 +34,21 @@
                         <td>[[ item.gst ]]</td>
                         <td>[[ item.selling_price_inc_gst ]]</td>
                         <td>
-                            <button class="delete_Case btn custom-blue" @click="deleteCase(index)">Delete</button>
+                            <button class="delete_Case btn custom-blue" @click="deleteCase(item)">Delete</button>
                         </td>
                     </tr>
                 </tbody>
                 <tr>
-                    <form>
-                        <th> <input type="number" id="minvalue" name="minvalue" placeholder="Min Value"></th>
-                        <th><input type="number" id="maxvalue" name="maxvalue" placeholder="Max Value"></th>
-                        <th><input type="text" id="actual_price" name="actual_price" placeholder="actual_price">
-                        </th>
-                        <th><input type="text" id="profit" name="profit" placeholder="Profit"></th>
-                        <th><input type="text" id="selling_price_exc_gst" name="selling_price_exc_gst"
-                                placeholder="selling_price_exc_gst"></th>
-                        <th><input type="text" id="gst" name="gst" placeholder="GST"></th>
-                        <th><input type="text" id="selling_price_inc_gst" name="selling_price_inc_gst"
-                                placeholder="Price Incl. GST"></th>
-                        <th><button id="add_new_case_button" class="btn custom-blue">add new</button></th>
-                    </form>
+                    <div>
+                        <th><input type="number" v-model="newCase.minvalue" placeholder="Min Value"></th>
+                        <th><input type="number" v-model="newCase.maxvalue" placeholder="Max Value"></th>
+                        <th><input type="text" v-model="newCase.actual_price" placeholder="Actual Price"></th>
+                        <th><input type="text" v-model="newCase.profit" placeholder="Profit"></th>
+                        <th><input type="text" v-model="newCase.selling_price_exc_gst" placeholder="Selling Price Excl. GST"></th>
+                        <th><input type="text" v-model="newCase.gst" placeholder="GST"></th>
+                        <th><input type="text" v-model="newCase.selling_price_inc_gst" placeholder="Price Incl. GST"></th>
+                        <th><button type="submit" class="btn custom-blue" @click.prevent="addNewCase">Add New</button></th>
+                    </div>
                 </tr>
             </table>
         </div>

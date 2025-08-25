@@ -787,6 +787,7 @@ def generate_report_reportview(request):
 @csrf_exempt
 def delete_case(request):
     if request.method == 'POST':
+        supplier_id =request.POST.get('supplier_id')
         minvalue = request.POST.get('minvalue')
         maxvalue = request.POST.get('maxvalue')
         actual_price=request.POST.get('actual_price')
@@ -801,9 +802,9 @@ def delete_case(request):
         print("selling_price_exc_gst",selling_price_exc_gst)
         print("gst",gst)
         print("selling_price_inc_gst",selling_price_inc_gst)
-        case=CaseModel.objects.filter(minvalue=minvalue,maxvalue=maxvalue,actual_price=actual_price,profit=profit,
-                                 selling_price_exc_gst=selling_price_exc_gst,gst=gst,selling_price_inc_gst=selling_price_inc_gst
-                                ) 
+        supplier = Supplier.objects.filter(id=supplier_id).first()
+        case=CaseModel.objects.filter(supplier=supplier,minvalue=minvalue,maxvalue=maxvalue,actual_price=actual_price,profit=profit,
+                                 selling_price_exc_gst=selling_price_exc_gst,gst=gst,selling_price_inc_gst=selling_price_inc_gst) 
         case.delete()
         return JsonResponse({'success': True})
 
@@ -849,13 +850,15 @@ def showcases(request):
     if request.method == "POST":
         supplier_id = request.POST.get('supplier_id')
         try:
+            print("supplier_id==========================>",supplier_id)
             supplier = Supplier.objects.get(id=supplier_id)
             cases = CaseModel.objects.filter(supplier=supplier).values()
             return JsonResponse({'message': 'Data fetched successfully', 'casedata': list(cases)})
         except Supplier.DoesNotExist:
             return JsonResponse({'message': 'Supplier not found'}, status=404)
-    return JsonResponse({'message': 'Invalid request'}, status=400)
-    
+    else:
+        return JsonResponse({'message': 'Invalid request'}, status=400)
+
 
 @csrf_exempt
 def create_column_mapping(request):

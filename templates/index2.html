@@ -209,6 +209,16 @@
         suppliers:[],
         selectedSupplier:'',
         case_table_body:[],
+        newCase: {
+            supplier_id:"",
+            minvalue: "",
+            maxvalue: "",
+            actual_price: "",
+            profit: "",
+            selling_price_exc_gst: "",
+            gst: "",
+            selling_price_inc_gst: ""
+            },
         };
       },
       mounted() {
@@ -221,28 +231,90 @@
       },
       methods: {
         // for editcase functions
+        async addNewCase() {
+            try {
+            this.newCase.supplier_id = this.selectedSupplier;
+            const baseUrl = window.location.origin;
+            const response = await axios.post(
+                `${baseUrl}/add_case_data`, 
+                new URLSearchParams(this.newCase),
+                {
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                    }
+                }
+            );
+
+           if (response.data.status === "success")  {
+                // push new case into table
+                this.case_table_body.push({ ...this.newCase });
+                // reset form
+                this.newCase = {
+                supplier_id: "",
+                minvalue: "",
+                maxvalue: "",
+                actual_price: "",
+                profit: "",
+                selling_price_exc_gst: "",
+                gst: "",
+                selling_price_inc_gst: ""
+                };
+                alert("Case added successfully");
+            } else {
+                console.error("Failed to add case");
+            }
+            } catch (error) {
+            console.error("Error adding case:", error);
+            }
+        },
+        async deleteCase(item) {
+                try {
+                    const baseUrl = window.location.origin;
+                    const response = await axios.post(
+                        `${baseUrl}/delete_case`,
+                        new URLSearchParams({
+                            supplier_id:this.selectedSupplier,
+                            minvalue: item.minvalue,
+                            maxvalue: item.maxvalue,
+                            actual_price: item.actual_price,
+                            profit: item.profit,
+                            selling_price_exc_gst: item.selling_price_exc_gst,
+                            gst: item.gst,
+                            selling_price_inc_gst: item.selling_price_inc_gst
+                        }),
+                        {
+                            headers: {
+                                "Content-Type": "application/x-www-form-urlencoded"
+                            }
+                        }
+                    );
+
+                    if (response.data.success) {
+                        // remove deleted case from table
+                        this.case_table_body = this.case_table_body.filter(c => c !== item);
+                        alert("Case deleted successfully");
+                    } else {
+                        console.error("Failed to delete case");
+                    }
+                } catch (error) {
+                    console.error("Error deleting case:", error);
+                }
+            },
+
         async onSupplierChange() {
-                alert("You selected: " + this.selectedSupplier);
                 try{
                     const baseUrl = window.location.origin;
-                    const response = await axios.post(`${baseUrl}/showcases/`,{
+                    const response = await axios.post(`${baseUrl}/showcases`,{
                         supplier_id: this.selectedSupplier
-                    },
-                    {
-                        headers: {
-                        "X-Requested-With": "XMLHttpRequest", 
-                        "Content-Type": "application/json"
-                        }
-                    }
+                    },{ headers: { "Content-Type": "application/x-www-form-urlencoded" } }
                 );
-                
                 this.case_table_body = response.data.casedata;
-                alert(JSON.stringify(this.case_table_body, null, 2));
-
+                
                 } catch (error) {
                     console.error("Error fetching suppliers:", error);
                 }
                 },
+
         async fetch_supplier(){
              try{
                     const baseUrl = window.location.origin;
@@ -263,9 +335,11 @@
             console.error(err);
           }
         },
+
         handleFileUpload(e) {
           this.files = Array.from(e.target.files).filter(f => f.name.endsWith('.xlsx'));
         },
+
         async submitFiles() {
           if (!this.files.length) { alert("No Excel selected"); return; }
           const fd = new FormData();
@@ -274,9 +348,11 @@
           await fetch(`${window.location.origin}/filecorrection/`, { method: "POST", body: fd });
           alert("Excel uploaded");
         },
+
         handlepdfFiles(e) {
           this.pdfFiles = Array.from(e.target.files).filter(f => f.type === "application/pdf");
         },
+
         async submitpdfFiles() {
           if (!this.pdfFiles.length) { alert("No PDF selected"); return; }
           const fd = new FormData();
@@ -285,6 +361,7 @@
           await fetch(`${window.location.origin}/uploadpdf_invoice/`, { method: "POST", body: fd });
           alert("PDF uploaded");
         },
+
         async submitMonth() {
           await fetch(`${window.location.origin}/month_view/`, {
             method: "POST",
