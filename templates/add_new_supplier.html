@@ -1,9 +1,8 @@
 
  <!-- supplier adding field start -->
-    <div id="add_supplier_view" class="content">
-        <form id="add_supplier" class="form-container">
-            <label for="supplier_name"><input type="text" id="supplier_name" name="supplier_name"
-                    placeholder="Enter supplier name" required></label>
-            <button id="add_new_supplier_button" class="btn custom-blue" type="submit">Add Supplier</button>
-        </form>
+    <div id="add_supplier" class="form-container">
+        <label for="supplier_name">
+            <input type="text" v-model="supplier_name" id="supplier_name" name="supplier_name" placeholder="Enter supplier name" required>
+        </label>
+        <button @click="addNewSupplier" id="add_new_supplier_button" class="btn custom-blue" type="submit">Add Supplier</button>
     </div>

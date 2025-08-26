@@ -239,8 +239,14 @@
             gst_col:'',
             selling_price_inc_gst_col:'',
         },
-        
+        // add new supplier valiables--------------------
+        supplier_name:'',
         };
+      },
+      watch:{
+        activeTab() {
+          this.fetch_supplier();
+        }
       },
       mounted() {
         this.fetchInvoiceData();
@@ -251,6 +257,26 @@
         this.fetch_supplier(); 
       },
       methods: {
+        // for add new supplier functions
+        async addNewSupplier(){
+          alert("add button clickd");
+          const baseUrl = window.location.origin;
+          const response = await axios.post(
+              `${baseUrl}/add_supplier/`,new URLSearchParams({supplier_name : this.supplier_name}),
+                {
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                    }
+                }
+            );
+            if (response.data.message === 'Supplier created')
+            {
+              alert("Supplier added successfully!");
+            }
+           else {
+               alert("error!");
+            }
+        },
         // for column mapping functions
         async addColumnMapping(){
             const baseUrl = window.location.origin;
@@ -412,6 +438,7 @@
                     const baseUrl = window.location.origin;
                     const response = await axios.get(`${baseUrl}/get_suppliers/`);
                     this.suppliers = response.data;
+
                 } catch (error) {
                     console.error("Error fetching suppliers:", error);
                 }
